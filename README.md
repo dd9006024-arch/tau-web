@@ -45,3 +45,15 @@ Render 連接 GitHub 主分支後會自動部署。於 Render Web Service 的 En
 - 地方史料、景點資料、交通班次與營業時間的來源確認。
 
 管理員可在 Supabase 設定完成後，透過 /admin 管理作品與網站資料。正式上架日常食器時，需提供已確認售價，並將作品的 `pricing_mode` 設為 `fixed`；特殊創作使用 `inquiry`。
+
+
+## 網站路由與管理
+
+- /about：公館陶業歷史與風土資料，附公館鄉公所來源。
+- /works：已公開作品、分類搜尋、狀態、價格與窯火履歷。
+- /workshops：體驗預約、團體合作與開窯日誌。
+- /workshops/journal/[slug]：單篇開窯日誌或學員故事。
+- /explore：台六線一日漫遊、OpenStreetMap、交通與活動快訊。
+- /contact：工坊資訊與常見問題。
+
+Supabase 設定完成後，管理員可在 /admin 維護作品、日誌、景點、活動與網站設定。網站設定存於 site_settings：key=brand 的 value 使用 name 設定品牌；key=contact 的 value 可設定 address、phone、business_hours、line_url、instagram_url 與 google_maps_url。

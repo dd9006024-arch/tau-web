@@ -10,7 +10,7 @@ type Product = {
   pricing_mode: 'fixed' | 'inquiry'; status: string; description: string; images: string[];
   dimensions: string | null; capacity: string | null; clay: string | null; kiln_month: string | null;
   weather: string | null; wood: string | null; firing_method: string | null; ash_pattern: string | null;
-  creator_note: string | null;
+  creator_note: string | null; created_at: string;
 };
 function NotificationForm({product}:{product:Product}) {
   const [status,setStatus]=useState('');

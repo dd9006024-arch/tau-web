@@ -79,3 +79,5 @@
 @media(max-width:900px){.itinerary{grid-template-columns:repeat(2,1fr)}.itinerary p{min-height:0}.explore-map{grid-template-columns:1fr}.map-place-list{grid-template-columns:repeat(2,1fr);max-height:none}.workshop-page-grid,.group-page-grid,.transport-grid,.contact-grid{gap:34px}}
 @media(max-width:700px){.about-grid,.workshop-page-grid,.group-page-grid,.transport-grid,.contact-grid{grid-template-columns:1fr}.about-elements{grid-template-columns:1fr;gap:10px}.itinerary{grid-template-columns:1fr 1fr}.explore-map{gap:14px}.map-frame,.map-frame iframe{height:340px;min-height:340px}.map-place-list{grid-template-columns:1fr}.journal-grid{grid-template-columns:1fr}.journal-controls{grid-template-columns:1fr}.journal-card>img{height:220px}.event-item{grid-template-columns:96px 1fr;gap:14px}.event-item img{width:96px;height:100px}.journal-gallery img{height:220px}.contact-info>p{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.brand-logo{width:34px;height:34px;object-fit:contain;display:block}

@@ -1,3 +1,5 @@
+alter table public.reservations add column if not exists consent boolean not null default false;
+alter table public.group_inquiries add column if not exists consent boolean not null default false;
 -- Stage 2: editable journal details, destinations and seasonal events.
 alter table public.kiln_journals
   add column if not exists story_type text not null default 'kiln',

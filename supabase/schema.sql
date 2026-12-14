@@ -8,11 +8,32 @@ $$;
 create table if not exists public.products (
  id uuid primary key default gen_random_uuid(), title text not null, slug text unique not null,
  category text not null check (category in ('生活食器','茶道器皿','花器與雕塑')),
- price integer check (price is null or price >= 0), status text not null default '可收藏' check (status in ('現正展示','可收藏','已尋得歸屬')),
+ price integer check (price is null or price >= 0), pricing_mode text not null default 'inquiry' check (pricing_mode in ('fixed','inquiry')), status text not null default '可收藏' check (status in ('現正展示','可收藏','已尋得歸屬')),
  description text not null default '', images text[] not null default '{}', dimensions text, capacity text,
  clay text, kiln_month text, weather text, wood text, firing_method text, ash_pattern text,
  creator_note text, published boolean not null default false, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
+
+create table if not exists public.kiln_notification_subscriptions (
+ id uuid primary key default gen_random_uuid(),
+ source_product_id uuid references public.products(id) on delete set null,
+ email text,
+ messaging_account text,
+ preferred_form text not null check (preferred_form in ('茶碗','花器','日用食器','茶道器皿','其他')),
+ preferred_categories text[] not null default '{}',
+ notes text not null default '',
+ consent boolean not null check (consent = true),
+ status text not null default '待處理' check (status in ('待處理','已聯絡','已完成','已取消')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ constraint kiln_notification_contact_required check (
+   (email is not null and length(trim(email)) > 0) or
+   (messaging_account is not null and length(trim(messaging_account)) > 0)
+ )
+);
+create index if not exists kiln_notification_source_created_idx on public.kiln_notification_subscriptions(source_product_id, created_at desc);
+create index if not exists kiln_notification_status_created_idx on public.kiln_notification_subscriptions(status, created_at desc);
+
 create table if not exists public.reservations (
  id uuid primary key default gen_random_uuid(), name text not null, phone text not null, email text not null,
  date date not null, slot text not null, people integer not null check (people between 1 and 12),
@@ -45,12 +66,13 @@ create table if not exists public.site_settings (
  key text primary key, value jsonb not null default '{}', updated_at timestamptz not null default now()
 );
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$ begin new.updated_at=now(); return new; end $$;
-do $$ declare t text; begin foreach t in array array['products','reservations','group_inquiries','kiln_journals','faq','locations','site_settings'] loop
+do $$ declare t text; begin foreach t in array array['products','kiln_notification_subscriptions','reservations','group_inquiries','kiln_journals','faq','locations','site_settings'] loop
  execute format('drop trigger if exists touch_updated_at on public.%I',t);
  execute format('create trigger touch_updated_at before update on public.%I for each row execute function public.touch_updated_at()',t);
 end loop; end $$;
 
 alter table public.products enable row level security;
+alter table public.kiln_notification_subscriptions enable row level security;
 alter table public.reservations enable row level security;
 alter table public.group_inquiries enable row level security;
 alter table public.kiln_journals enable row level security;
@@ -61,6 +83,14 @@ drop policy if exists "public reads published products" on public.products;
 create policy "public reads published products" on public.products for select to anon,authenticated using (published or public.is_admin());
 drop policy if exists "admin manages products" on public.products;
 create policy "admin manages products" on public.products for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "public submits kiln notification" on public.kiln_notification_subscriptions;
+create policy "public submits kiln notification" on public.kiln_notification_subscriptions for insert to anon,authenticated with check (consent=true and status='待處理');
+drop policy if exists "admin reads kiln notification" on public.kiln_notification_subscriptions;
+create policy "admin reads kiln notification" on public.kiln_notification_subscriptions for select to authenticated using (public.is_admin());
+drop policy if exists "admin updates kiln notification" on public.kiln_notification_subscriptions;
+create policy "admin updates kiln notification" on public.kiln_notification_subscriptions for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admin deletes kiln notification" on public.kiln_notification_subscriptions;
+create policy "admin deletes kiln notification" on public.kiln_notification_subscriptions for delete to authenticated using (public.is_admin());
 drop policy if exists "public submits reservation" on public.reservations;
 create policy "public submits reservation" on public.reservations for insert to anon,authenticated with check (status='待確認' and date>=current_date and people between 1 and 12);
 drop policy if exists "admin reads reservations" on public.reservations;

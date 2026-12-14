@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Flame, Droplets, Earth } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site-shell';

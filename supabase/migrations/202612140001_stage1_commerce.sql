@@ -1,6 +1,11 @@
 -- Stage 1: pricing mode and next-kiln notification registrations.
 alter table public.products
   add column if not exists pricing_mode text not null default 'inquiry';
+do $ begin
+  if not exists (select 1 from pg_constraint where conname='products_pricing_mode_check') then
+    alter table public.products add constraint products_pricing_mode_check check (pricing_mode in ('fixed','inquiry'));
+  end if;
+end $;
 do $$ begin
   if not exists (select 1 from pg_constraint where conname='products_pricing_mode_check') then
     alter table public.products add constraint products_pricing_mode_check check (pricing_mode in ('fixed','inquiry'));

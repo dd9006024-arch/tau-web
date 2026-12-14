@@ -50,6 +50,7 @@ create table if not exists public.group_inquiries (
 create table if not exists public.kiln_journals (
  id uuid primary key default gen_random_uuid(), title text not null, slug text unique not null, cover_image text,
  body text not null default '', firing_record text, weather_notes text, student_story text,
+ story_type text not null default 'kiln' check (story_type in ('kiln','student')), loaded_at date, opened_at date, firing_days integer check (firing_days is null or firing_days > 0), opening_photos text[] not null default '{}', student_work_images text[] not null default '{}',
  published boolean not null default false, published_at timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create table if not exists public.faq (
@@ -62,11 +63,20 @@ create table if not exists public.locations (
  hours text, navigation_url text, sort_order integer not null default 0, published boolean not null default true,
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
+create table if not exists public.events (
+ id uuid primary key default gen_random_uuid(), title text not null, slug text unique not null,
+ category text not null default '工坊活動', description text not null default '',
+ cover_image text, location text, starts_on date not null, ends_on date not null,
+ published boolean not null default false, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+ constraint events_date_order check (ends_on >= starts_on)
+);
+create index if not exists events_published_dates_idx on public.events(published, starts_on, ends_on);
+
 create table if not exists public.site_settings (
  key text primary key, value jsonb not null default '{}', updated_at timestamptz not null default now()
 );
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$ begin new.updated_at=now(); return new; end $$;
-do $$ declare t text; begin foreach t in array array['products','kiln_notification_subscriptions','reservations','group_inquiries','kiln_journals','faq','locations','site_settings'] loop
+do $$ declare t text; begin foreach t in array array['products','kiln_notification_subscriptions','reservations','group_inquiries','kiln_journals','faq','locations','events','site_settings'] loop
  execute format('drop trigger if exists touch_updated_at on public.%I',t);
  execute format('create trigger touch_updated_at before update on public.%I for each row execute function public.touch_updated_at()',t);
 end loop; end $$;
@@ -78,6 +88,7 @@ alter table public.group_inquiries enable row level security;
 alter table public.kiln_journals enable row level security;
 alter table public.faq enable row level security;
 alter table public.locations enable row level security;
+alter table public.events enable row level security;
 alter table public.site_settings enable row level security;
 drop policy if exists "public reads published products" on public.products;
 create policy "public reads published products" on public.products for select to anon,authenticated using (published or public.is_admin());
@@ -115,6 +126,10 @@ drop policy if exists "public reads locations" on public.locations;
 create policy "public reads locations" on public.locations for select to anon,authenticated using (published or public.is_admin());
 drop policy if exists "admin manages locations" on public.locations;
 create policy "admin manages locations" on public.locations for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "public reads published events" on public.events;
+create policy "public reads published events" on public.events for select to anon,authenticated using (published or public.is_admin());
+drop policy if exists "admin manages events" on public.events;
+create policy "admin manages events" on public.events for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "public reads site settings" on public.site_settings;
 create policy "public reads site settings" on public.site_settings for select to anon,authenticated using (key not like 'private_%' or public.is_admin());
 drop policy if exists "admin manages site settings" on public.site_settings;

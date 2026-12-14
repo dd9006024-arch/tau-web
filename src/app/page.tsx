@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, Menu, X, MapPin, Instagram, ChevronDown, Flame, Droplets, Earth, Plus, Check } from 'lucide-react';
-import { works, photo } from '@/lib/data';
+import { photo } from '@/lib/data';
 
 const nav=[['首頁','#home'],['土與火的故事','#story'],['器皿與創作','#works'],['手作體驗','#workshop'],['公館小鎮漫遊','#explore'],['聯絡我們','#contact']];
 function Header(){const[open,setOpen]=useState(false);return <header className="header"><a className="brand" href="#home"><span className="brand-mark">土</span><span><b>苗栗公館在地陶藝工坊</b><small>GONGGUAN POTTERY</small></span></a><nav className={open?'nav open':'nav'}>{nav.map(([n,h])=><a key={n} onClick={()=>setOpen(false)} href={h}>{n}</a>)}<a className="nav-book" href="#booking" onClick={()=>setOpen(false)}>預約體驗 <ArrowRight size={14}/></a></nav><button className="menu-button" aria-label="開啟導覽" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></header>}

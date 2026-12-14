@@ -8,7 +8,7 @@ $$;
 create table if not exists public.products (
  id uuid primary key default gen_random_uuid(), title text not null, slug text unique not null,
  category text not null check (category in ('生活食器','茶道器皿','花器與雕塑')),
- price integer check (price is null or price >= 0), pricing_mode text not null default 'inquiry' check (pricing_mode in ('fixed','inquiry')), status text not null default '可收藏' check (status in ('現正展示','可收藏','已尋得歸屬')),
+ price integer check (price is null or price >= 0), pricing_mode text not null default 'inquiry' check (pricing_mode in ('fixed','inquiry')), check (pricing_mode <> 'fixed' or price is not null), status text not null default '可收藏' check (status in ('現正展示','可收藏','已尋得歸屬')),
  description text not null default '', images text[] not null default '{}', dimensions text, capacity text,
  clay text, kiln_month text, weather text, wood text, firing_method text, ash_pattern text,
  creator_note text, published boolean not null default false, created_at timestamptz not null default now(), updated_at timestamptz not null default now()

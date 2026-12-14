@@ -1,0 +1,4 @@
+'use client';
+import { useEffect,useState } from 'react';
+type PublicSettings=Record<string,Record<string,string>>;
+export default function ContactInfo(){const [contact,setContact]=useState<Record<string,string>>({});useEffect(()=>{let alive=true;fetch('/api/site-settings',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(alive)setContact(d.settings?.contact||{})}).catch(()=>{});return()=>{alive=false}},[]);const entries=[['工坊地址','address'],['聯絡電話','phone'],['營業時間','business_hours'],['LINE','line_url'],['Instagram','instagram_url'],['Google Maps','google_maps_url']];const ready=entries.some(([,key])=>contact[key]);return <div className="contact-info">{!ready&&<p className="copy">地址、電話、營業時間及社群帳號尚待工坊確認；可先透過網站表單聯絡。</p>}{entries.map(([label,key])=>contact[key]&&<p key={key}><b>{label}</b>{key.endsWith('_url')?<a href={contact[key]} target="_blank" rel="noreferrer">{contact[key]}</a>:<span>{contact[key]}</span>}</p>)}</div>}

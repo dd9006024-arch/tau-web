@@ -2,7 +2,7 @@ services:
   - type: web
     name: gongguan-ceramics
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install && npm run build
     startCommand: npm run start
     healthCheckPath: /
@@ -10,10 +10,7 @@ services:
       - key: NODE_VERSION
         value: 20
       - key: NEXT_PUBLIC_SITE_URL
-        sync: false
-      - key: NEXT_PUBLIC_SUPABASE_URL
-        sync: false
-      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
+        fromService:
+          type: web
+          name: gongguan-ceramics
+          envVarKey: RENDER_EXTERNAL_URL

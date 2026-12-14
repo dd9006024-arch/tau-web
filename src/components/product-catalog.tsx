@@ -64,7 +64,6 @@ export default function ProductCatalog({limit}:{limit?:number}={}) {
     {chosen&&<div className="lightbox" role="dialog" aria-modal="true" aria-label={chosen.title} onClick={()=>setChosen(null)}><button className="close" aria-label="關閉" onClick={()=>setChosen(null)}><X/></button><div className="detail" onClick={event=>event.stopPropagation()}>{chosen.images?.[0]?<img src={chosen.images[0]} alt={chosen.title}/>:<div className="product-image-pending" aria-label="作品照片待工坊提供"/>}<div><span className="eyebrow">窯火履歷 · {chosen.category}</span><h2>{chosen.title}</h2><p className="copy">{chosen.description||'作品介紹待工坊提供。'}</p><p className="product-detail-price"><b>{chosen.pricing_mode==='fixed'&&chosen.price!==null?`NT$ ${chosen.price.toLocaleString()}`:'價格洽詢'}</b> · {chosen.status}</p><dl>{[['尺寸',chosen.dimensions],['容量',chosen.capacity],['土料來源',chosen.clay],['入窯月份',chosen.kiln_month],['當時氣候',chosen.weather],['使用木柴',chosen.wood],['燒製方式',chosen.firing_method],['落灰與火痕',chosen.ash_pattern]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||'資料待工坊確認'}</dd></div>)}</dl>{chosen.creator_note&&<p className="copy">{chosen.creator_note}</p>}
       {chosen.status==='已尋得歸屬'?<><NotificationForm product={chosen}/><a className="button" href="#contact" onClick={()=>setChosen(null)}>同器型預訂洽詢 <ArrowRight size={15}/></a></>:<a className="button filled" href="#contact" onClick={()=>setChosen(null)}>{chosen.pricing_mode==='fixed'?'洽詢與收藏':'預約鑑賞或客製洽詢'} <ArrowRight size={15}/></a>}
     </div></div></div>}
+    {limit&&list.length>limit&&<a className="line-link catalog-more" href="/works">瀏覽全部已公開作品 <ArrowRight size={15}/></a>}
   </>;
 }
-
-    {limit&&list.length>limit&&<a className="line-link catalog-more" href="/works">瀏覽全部已公開作品 <ArrowRight size={15}/></a>}

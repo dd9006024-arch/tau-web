@@ -38,14 +38,14 @@ create table if not exists public.reservations (
  id uuid primary key default gen_random_uuid(), name text not null, phone text not null, email text not null,
  date date not null, slot text not null, people integer not null check (people between 1 and 12),
  age_group text, notes text, pickup_method text not null default '工坊自取' check (pickup_method in ('工坊自取','宅配寄送')),
- status text not null default '待確認' check (status in ('待確認','已確認','已完成','已取消')),
+ status text not null default '待確認' check (status in ('待確認','已確認','已完成','已取消')), consent boolean not null default false,
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create unique index if not exists reservations_unique_active_slot on public.reservations(date,slot) where status <> '已取消';
 create table if not exists public.group_inquiries (
  id uuid primary key default gen_random_uuid(), organization text not null, contact_name text not null, phone text not null,
  email text not null, participants integer not null default 1, format text, proposed_time text, storybook boolean not null default false,
- notes text, status text not null default '待回覆', created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+ notes text, status text not null default '待回覆', consent boolean not null default false, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create table if not exists public.kiln_journals (
  id uuid primary key default gen_random_uuid(), title text not null, slug text unique not null, cover_image text,
@@ -103,13 +103,13 @@ create policy "admin updates kiln notification" on public.kiln_notification_subs
 drop policy if exists "admin deletes kiln notification" on public.kiln_notification_subscriptions;
 create policy "admin deletes kiln notification" on public.kiln_notification_subscriptions for delete to authenticated using (public.is_admin());
 drop policy if exists "public submits reservation" on public.reservations;
-create policy "public submits reservation" on public.reservations for insert to anon,authenticated with check (status='待確認' and date>=current_date and people between 1 and 12);
+create policy "public submits reservation" on public.reservations for insert to anon,authenticated with check (status='待確認' and consent=true and date>=current_date and people between 1 and 12);
 drop policy if exists "admin reads reservations" on public.reservations;
 create policy "admin reads reservations" on public.reservations for select to authenticated using (public.is_admin());
 drop policy if exists "admin updates reservations" on public.reservations;
 create policy "admin updates reservations" on public.reservations for update to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "public submits group inquiry" on public.group_inquiries;
-create policy "public submits group inquiry" on public.group_inquiries for insert to anon,authenticated with check (status='待回覆');
+create policy "public submits group inquiry" on public.group_inquiries for insert to anon,authenticated with check (status='待回覆' and consent=true);
 drop policy if exists "admin reads inquiries" on public.group_inquiries;
 create policy "admin reads inquiries" on public.group_inquiries for select to authenticated using (public.is_admin());
 drop policy if exists "admin updates inquiries" on public.group_inquiries;

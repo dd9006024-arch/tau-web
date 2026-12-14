@@ -5,7 +5,12 @@ do $$ begin
   if not exists (select 1 from pg_constraint where conname='products_pricing_mode_check') then
     alter table public.products add constraint products_pricing_mode_check check (pricing_mode in ('fixed','inquiry'));
   end if;
-end $$;
+end $;
+do $ begin
+  if not exists (select 1 from pg_constraint where conname='products_fixed_price_required') then
+    alter table public.products add constraint products_fixed_price_required check (pricing_mode <> 'fixed' or price is not null);
+  end if;
+end $;
 
 create table if not exists public.kiln_notification_subscriptions (
  id uuid primary key default gen_random_uuid(),

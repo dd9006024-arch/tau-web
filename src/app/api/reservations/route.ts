@@ -12,7 +12,8 @@ export async function POST(req:Request){
   const name=typeof b.name==='string'?b.name.trim():'',phone=typeof b.phone==='string'?b.phone.trim():'',email=typeof b.email==='string'?b.email.trim():'';
   const people=Number(b.people),date=typeof b.date==='string'?b.date:'',slot=typeof b.slot==='string'?b.slot:'';
   if(!name||name.length>80||!phone||phone.length>40||!email||email.length>254||!date||!slot||b.consent!=='on')return NextResponse.json({error:'請完成必填欄位並勾選個人資料使用同意。'},{status:400});
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date<taipeiDate())return NextResponse.json({error:'請選擇有效且不早於今天的預約日期。'},{status:400});
+  const parsedDate=new Date(date+'T00:00:00Z');
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date||date<taipeiDate())return NextResponse.json({error:'請選擇有效且不早於今天的預約日期。'},{status:400});
   if(!['上午 10:00','下午 14:00'].includes(slot)||!Number.isInteger(people)||people<1||people>12)return NextResponse.json({error:'請選擇有效時段與人數（1 至 12 位）。'},{status:400});
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return NextResponse.json({error:'請輸入有效電子郵件。'},{status:400});
   const db=createClient(url,key);
